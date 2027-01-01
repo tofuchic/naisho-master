@@ -1,63 +1,71 @@
-import path from 'path';
+import { nodewhisper } from 'nodejs-whisper';
+import fetch from 'node-fetch';
 import { transcribeAudio } from '../src/utils/transcription';
 
-describe('transcribeAudio Tests', () => {
-  // タイムアウトを延長 (デフォルトは5000ms)
-  jest.setTimeout(30000);
+jest.mock('nodejs-whisper', () => ({
+  nodewhisper: jest.fn(),
+}));
+jest.mock('node-fetch', () => jest.fn());
 
-  it.only('should return a non-empty transcription result for 16kHz WAV', async () => {
-    const testFilePath = path.resolve(
-      __dirname,
-      '../recordings/test_audio_16k.wav'
-    );
+const mockNodewhisper = nodewhisper as jest.Mock;
+const mockFetch = fetch as unknown as jest.Mock;
 
-    const result = await transcribeAudio(testFilePath, true);
-
-    expect(result.length).toBeGreaterThan(0);
-    expect(result).toContain('発言');
+describe('音声文字起こし', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 
-  it.only('should return an error when transcribe 48kHz WAV', async () => {
-    // テスト用の音声ファイルパス
-    const testFilePath = path.resolve(
-      __dirname,
-      '../recordings/test_audio_48k.wav'
-    );
-
-    try {
-      await transcribeAudio(testFilePath, true);
-      // エラーが発生しなかった場合は失敗
-      fail('Expected an error to be thrown, but none was thrown.');
-    } catch (error) {
-      // エラーが発生したことを確認
-      expect(error).toBeDefined();
-      console.error('Expected error:', error);
-    }
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
-  it.only('should return a non-empty transcription result for 16kHz PCM', async () => {
-    // テスト用の音声ファイルパス
-    const testFilePath = path.resolve(
-      __dirname,
-      '../recordings/test_audio_16bit_16k.pcm'
+  it('Whisper結果をLLM補正して返す', async () => {
+    mockNodewhisper.mockResolvedValue('元の文字起こし');
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({ content: '補正後の文字起こし' }),
+    } as never);
+
+    const result = await transcribeAudio('/仮想パス/音声.wav', true);
+
+    expect(result).toBe('補正後の文字起こし');
+    expect(mockNodewhisper).toHaveBeenCalledWith(
+      '/仮想パス/音声.wav',
+      expect.objectContaining({
+        modelName: 'base',
+        withCuda: false,
+        whisperOptions: expect.objectContaining({
+          language: 'ja',
+          outputInText: true,
+        }),
+      })
     );
-
-    const result = await transcribeAudio(testFilePath, true);
-
-    expect(result.length).toBeGreaterThan(0);
-    expect(result).toContain('発言');
+    expect(mockFetch).toHaveBeenCalledWith(
+      'http://localhost:8080/completion',
+      expect.objectContaining({ method: 'POST' })
+    );
   });
 
-  it.only('should return a non-empty transcription result for 48kHz PCM', async () => {
-    // テスト用の音声ファイルパス
-    const testFilePath = path.resolve(
-      __dirname,
-      '../recordings/test_audio_16bit_48k.pcm'
+  it('LLM補正に失敗した場合は元の文字起こしを返す', async () => {
+    mockNodewhisper.mockResolvedValue('元の文字起こし');
+    mockFetch.mockResolvedValue({
+      ok: false,
+      statusText: 'Unavailable',
+    } as never);
+
+    const result = await transcribeAudio('/仮想パス/音声.wav');
+
+    expect(result).toBe('元の文字起こし');
+  });
+
+  it('Whisperが失敗した場合はエラーを呼び出し元へ返し、LLMを呼ばない', async () => {
+    mockNodewhisper.mockRejectedValue(new Error('Whisper failed'));
+
+    await expect(transcribeAudio('/仮想パス/音声.wav')).rejects.toThrow(
+      'Whisper failed'
     );
-
-    const result = await transcribeAudio(testFilePath, true);
-
-    expect(result.length).toBeGreaterThan(0);
-    expect(result).toContain('発言');
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 });
