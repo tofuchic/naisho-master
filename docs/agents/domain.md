@@ -1,20 +1,20 @@
-# Domain Docs
+# ドメイン資料
 
-How engineering skills should consume this repo's domain documentation.
+エンジニアリングスキルが、このリポジトリのドメイン資料をどのように参照するかを定めます。
 
-## Before exploring
+## 調査を始める前に
 
-- Read `GLOSSARY.md` at the repository root if it exists.
-- Read `GLOSSARY-MAP.md` if it exists; follow it to relevant context glossaries.
-- Read relevant decisions in `docs/adr/`.
-- If a referenced file does not exist, proceed without treating its absence as a blocker.
+- ルートに `GLOSSARY.md` があれば確認してください。
+- `GLOSSARY-MAP.md` があれば確認し、関連するコンテキストの用語集を参照してください。
+- `docs/adr/` にある関連する設計判断を確認してください。
+- 参照先のファイルが存在しない場合は、作業を止めずに進めてください。
 
-## Layout
+## 資料の配置
 
-This is a single-context repository. Domain documentation belongs in the root `GLOSSARY.md` and system-level decisions belong in `docs/adr/`.
+このリポジトリは単一コンテキストです。ドメイン用語集はルートの `GLOSSARY.md` に、システム全体の設計判断は `docs/adr/` に配置します。
 
-## Vocabulary and decisions
+## 用語と設計判断
 
-Use domain terms as defined in the glossary. If a needed term is missing, note the gap rather than silently inventing inconsistent terminology.
+用語集に定義されたドメイン用語を使用してください。必要な用語が見つからない場合は、独自の用語を黙って作らず、不足を明記してください。
 
-If work conflicts with an existing ADR, identify the conflict explicitly rather than silently overriding the decision.
+作業内容が既存のADRと矛盾する場合は、設計判断を黙って上書きせず、矛盾点を明示してください。

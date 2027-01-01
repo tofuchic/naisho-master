@@ -1,9 +1,9 @@
-## Agent skills
+## エージェントスキル
 
-### Issue tracker
+### 課題管理
 
-Issues and specs live in this repo's GitHub Issues. See `docs/agents/issue-tracker.md`.
+課題と仕様は、このリポジトリのGitHub Issuesで管理します。詳細は `docs/agents/issue-tracker.md` を参照してください。
 
-### Domain docs
+### ドメイン資料
 
-Single-context: read relevant domain docs and ADRs in `docs/adr/`. See `docs/agents/domain.md`.
+単一コンテキストのリポジトリです。関連するドメイン資料と `docs/adr/` のADRを確認してください。詳細は `docs/agents/domain.md` を参照してください。

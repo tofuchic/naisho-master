@@ -1,22 +1,22 @@
-# Issue tracker: GitHub
+# 課題管理: GitHub
 
-Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
+このリポジトリの課題と仕様はGitHub Issuesで管理します。すべての操作に `gh` CLIを使用してください。
 
-## Conventions
+## 運用ルール
 
-- Create issues with `gh issue create --title "..." --body "..."`.
-- Read issues with `gh issue view <number>`.
-- List issues with `gh issue list`, using appropriate state and label filters.
-- Comment with `gh issue comment <number> --body "..."`.
-- Apply or remove labels with `gh issue edit <number> --add-label "..."` or `--remove-label "..."`.
-- Close an issue only after posting the resolution or explanation.
+- `gh issue create --title "..." --body "..."` で課題を作成します。
+- `gh issue view <number>` で課題を確認します。
+- `gh issue list` に適切な状態やラベルのフィルターを指定して課題を一覧表示します。
+- `gh issue comment <number> --body "..."` でコメントします。
+- `gh issue edit <number> --add-label "..."` または `--remove-label "..."` でラベルを追加・削除します。
+- 解決内容や説明を投稿してから課題をクローズします。
 
-Infer the repository from `git remote -v`; `gh` normally resolves it automatically from this clone. File issues only in `tofuchic/naisho-master`, not in the upstream skills repository.
+`git remote -v` から対象リポジトリを判断してください。通常、`gh` はこのクローンから自動的にリポジトリを特定します。課題の登録先は `tofuchic/naisho-master` のみにしてください。スキルの上流リポジトリには登録しないでください。
 
-## Pull requests as a triage surface
+## プルリクエストを課題受付に使うか
 
-**PRs as a request surface: no.** External pull requests are not treated as feature requests by default.
+**外部からのプルリクエストを要望受付として扱いません。** 特別な指定がない限り、外部プルリクエストは機能要望として扱いません。
 
-## When a skill says "publish to the issue tracker"
+## スキルが「課題管理先に公開」と指示した場合
 
-Create a GitHub issue.
+GitHub Issueを作成してください。
